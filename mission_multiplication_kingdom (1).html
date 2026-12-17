@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ภารกิจพิชิตอาณาจักรสูตรคูณ</title>
+<style>
+:root{--navy:#14254b;--blue:#2466a8;--gold:#ffd166;--cream:#fff8e8;--green:#4c956c;--red:#d95d5d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,"Tahoma",sans-serif;color:#fff;background:radial-gradient(circle at 50% 0,#456da5 0,#243e70 45%,#111d3b 100%);padding:22px}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:980px;margin:auto}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:clamp(1.8rem,4vw,3rem);margin:0;color:var(--gold);text-shadow:0 3px 0 #805b24,0 5px 12px #07132b}
+.subtitle{margin:8px 0;color:#e5edff}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 45px #07132b66;backdrop-filter:blur(8px)}
+.screen{display:none}.screen.active{display:block}
+.hero{text-align:center;padding:24px 10px}
+.castle{font-size:clamp(4rem,12vw,7rem);filter:drop-shadow(0 8px 5px #1118)}
+h2{color:var(--gold);margin:8px 0 14px;text-align:center}
+p{line-height:1.65}
+.btn{background:linear-gradient(#ffe08a,#f4ad3d);color:#392b13;font-weight:800;padding:12px 22px;border-radius:14px;box-shadow:0 5px 0 #a66b22;transition:.12s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a66b22}
+.btn.secondary{background:linear-gradient(#d9eaff,#8fc3f2);box-shadow:0 5px 0 #3976aa;color:#17365c}
+.btn.ghost{background:#ffffff18;color:white;box-shadow:none;border:1px solid #ffffff55}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.level{padding:18px 10px;border-radius:18px;background:#ffffff13;border:2px solid #ffffff40;color:white}
+.level strong{display:block;color:var(--gold);font-size:1.1rem;margin-bottom:5px}
+.level span{font-size:.9rem}
+.instructions{max-width:650px;margin:10px auto;text-align:left}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:#101e3e88;border:1px solid #ffffff30;border-radius:14px;padding:10px 16px;min-width:130px;text-align:center}
+.stat small{display:block;color:#cbd9f5}.stat b{font-size:1.35rem;color:var(--gold)}
+.progress{height:10px;background:#0b1735;border-radius:20px;overflow:hidden;margin:0 0 20px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#75d6a0,#ffe08a);transition:width .25s}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
+.card{display:block;width:100%;aspect-ratio:1.25;perspective:700px;background:none;padding:0;min-width:0;position:relative}
+.card-inner{display:block;height:100%;width:100%;position:relative;transform-style:preserve-3d;transition:transform .35s}
+.card.flipped .card-inner,.card.matched .card-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border:3px solid #d5eaff;box-shadow:0 5px 0 #10254a;user-select:none}
+.back{background:repeating-linear-gradient(45deg,#2e78b9,#2e78b9 9px,#24639e 9px,#24639e 18px);color:#fff;font-size:2.1rem;text-shadow:0 2px 3px #17365c}
+.back:after{content:"✦";position:absolute;font-size:1rem;top:8px;right:12px;color:#ffe08a}
+.front{transform:rotateY(180deg);background:linear-gradient(145deg,#fffdf5,#dcecff);color:#17365c;font-size:clamp(1.2rem,3vw,2rem);font-weight:900;flex-direction:column;gap:5px}.card-label{font-size:clamp(.65rem,1.5vw,.85rem);font-weight:700;color:#52749b}
+.card.matched{visibility:hidden;pointer-events:none}
+.feedback{text-align:center;min-height:32px;font-weight:700;margin:14px 0 0;color:#ffe08a}
+.note{text-align:center;color:#dbe6ff;font-size:.9rem;margin-top:12px}
+.result{text-align:center}.bigscore{font-size:3.5rem;color:var(--gold);font-weight:900}
+@media(max-width:600px){body{padding:12px}.levels{grid-template-columns:1fr}.board{gap:8px}.face{border-radius:11px}.stat{min-width:calc(33% - 8px);padding:8px 5px}.hud{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>🏰 ภารกิจพิชิตอาณาจักรสูตรคูณ</h1><div class="subtitle">เปิดการ์ด จับคู่โจทย์คูณกับคำตอบ แล้วสะสมคะแนน!</div></header>
+
+<section id="home" class="screen active panel">
+ <div class="hero"><div class="castle">🏰</div><h2>ยินดีต้อนรับ นักผจญภัย!</h2><p>พิชิตอาณาจักรด้วยความรู้สูตรคูณ<br>จับคู่ให้ถูกต้อง รับ 10 คะแนนต่อหนึ่งคู่</p>
+ <div class="actions"><button class="btn" onclick="show('how')">เริ่มเกม</button></div></div>
+</section>
+
+<section id="how" class="screen panel">
+ <h2>📜 วิธีเล่น</h2>
+ <div class="instructions">
+  <p>🃏 การ์ดทั้งหมดจะคว่ำอยู่ ให้เลือกเปิดครั้งละ 2 ใบ</p>
+  <p>✖️ จับคู่โจทย์คูณกับการ์ดคำตอบที่ถูกต้อง</p>
+  <p>⭐ จับคู่ถูก รับ 10 คะแนน และการ์ดคู่นั้นจะหายไป</p>
+  <p>🔄 จับคู่ผิด การ์ดจะคว่ำกลับ แล้วลองใหม่ได้</p>
+  <p>🏆 จับคู่ครบทุกใบเพื่อดูคะแนนรวม</p>
+ </div>
+ <div class="actions"><button class="btn" onclick="show('levels')">เลือกด่าน</button><button class="btn ghost" onclick="show('home')">กลับ</button></div>
+</section>
+
+<section id="levels" class="screen panel">
+ <h2>🗺️ เลือกด่านในอาณาจักร</h2><p style="text-align:center">เลือกความยากที่ต้องการ</p>
+ <div class="levels">
+  <button class="level" onclick="startGame(2,3)"><strong>🍎 สวนผลไม้</strong><span>ระดับ 1 · สูตรคูณ 2–3</span></button>
+  <button class="level" onclick="startGame(4,6)"><strong>🌲 ป่าตัวเลข</strong><span>ระดับ 2 · สูตรคูณ 4–6</span></button>
+  <button class="level" onclick="startGame(7,9)"><strong>✨ ปราสาทเวทมนตร์</strong><span>ระดับ 3 · สูตรคูณ 7–9</span></button>
+ </div>
+ <div class="actions"><button class="btn ghost" onclick="show('how')">ย้อนกลับ</button></div>
+</section>
+
+<section id="game" class="screen panel">
+ <h2 id="levelTitle">🎮 เล่นเกมจับคู่</h2>
+ <div class="hud">
+  <div class="stat"><small>คะแนน</small><b id="score">0</b></div>
+  <div class="stat"><small>การ์ดที่เหลือ</small><b id="remaining">8 / 8</b></div>
+  <div class="stat"><small>คู่ที่จับได้</small><b id="pairs">0 / 4</b></div>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ <div id="board" class="board" aria-label="กระดานการ์ดจับคู่"></div>
+ <div id="feedback" class="feedback" aria-live="polite">เลือกการ์ด 2 ใบเพื่อเริ่มจับคู่</div>
+ <div class="note">แตะการ์ดเพื่อเปิด · จับคู่โจทย์กับคำตอบ</div>
+ <div class="actions"><button class="btn ghost" onclick="show('levels')">ออกไปเลือกด่าน</button></div>
+</section>
+
+<section id="result" class="screen panel result">
+ <div class="castle">🏆</div><h2>พิชิตด่านสำเร็จ!</h2>
+ <p>คะแนนรวมของคุณ</p><div class="bigscore" id="finalScore">0</div><p id="resultMessage">ยอดเยี่ยมมาก!</p>
+ <div class="actions"><button class="btn" onclick="show('levels')">เล่นอีกครั้ง</button><button class="btn secondary" onclick="show('home')">กลับหน้าแรก</button></div>
+</section>
+</div>
+<script>
+const screens=['home','how','levels','game','result'];
+let cards=[],first=null,second=null,lock=false,score=0,matches=0,totalPairs=4,levelRange=[2,3],turnToken=0;
+function show(id){screens.forEach(s=>document.getElementById(s).classList.toggle('active',s===id));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startGame(min,max){
+ levelRange=[min,max];score=0;matches=0;first=null;second=null;lock=false;turnToken++;
+ const title=min===2?'🍎 สวนผลไม้':min===4?'🌲 ป่าตัวเลข':'✨ ปราสาทเวทมนตร์';
+ document.getElementById('levelTitle').textContent=title+' · เกมจับคู่สูตรคูณ';
+ const multipliers=shuffle(Array.from({length:max-min+1},(_,i)=>min+i)).slice(0,4);
+ const pairs=multipliers.map((n,i)=>({id:i,question:`${n} × ${[6,7,8,9][i]}`,answer:String(n*[6,7,8,9][i])}));
+ cards=shuffle(pairs.flatMap(p=>[{id:p.id,type:'question',value:p.question},{id:p.id,type:'answer',value:p.answer}])).map((c,i)=>({...c,uid:i,flipped:false,matched:false}));
+ totalPairs=pairs.length;render();updateHud();document.getElementById('feedback').textContent='เลือกการ์ด 2 ใบเพื่อเริ่มจับคู่';show('game');
+}
+function render(){
+ const board=document.getElementById('board');board.innerHTML='';
+ cards.forEach(c=>{
+  const b=document.createElement('button');b.className='card'+(c.flipped?' flipped':'')+(c.matched?' matched':'');
+  b.setAttribute('aria-label',c.flipped?c.value:'การ์ดคว่ำ');
+  b.innerHTML=`<span class="card-inner"><span class="face back">?</span><span class="face front"><span class="card-label">${c.type==='question'?'โจทย์คูณ':'คำตอบ'}</span><strong>${c.value}</strong></span></span>`;
+  b.disabled=c.matched||c.flipped||lock;b.addEventListener('click',()=>flip(c.uid));board.appendChild(b);
+ });
+}
+function flip(uid){
+ if(lock)return;const c=cards.find(x=>x.uid===uid);if(!c||c.flipped||c.matched)return;
+ c.flipped=true;render();
+ if(!first){first=c;document.getElementById('feedback').textContent='เลือกการ์ดอีก 1 ใบ';return;}
+ second=c;lock=true;
+ if(first.id===second.id&&first.type!==second.type){
+  score+=10;matches++;first.matched=true;second.matched=true;
+  document.getElementById('feedback').textContent='🎉 จับคู่ถูกต้อง! +10 คะแนน';
+  first=null;second=null;lock=false;render();updateHud();
+  if(matches===totalPairs)setTimeout(finish,650);
+ }else{
+  document.getElementById('feedback').textContent='ยังไม่ตรงกัน ลองจำตำแหน่งแล้วเปิดใหม่!';
+  const token=++turnToken;
+  setTimeout(()=>{if(token!==turnToken)return;first.flipped=false;second.flipped=false;first=null;second=null;lock=false;render();document.getElementById('feedback').textContent='การ์ดคว่ำกลับแล้ว ลองอีกครั้ง';},1000);
+ }
+}
+function updateHud(){
+ const remaining=cards.filter(c=>!c.matched).length;
+ document.getElementById('score').textContent=score;
+ document.getElementById('remaining').textContent=`${remaining} / ${cards.length}`;
+ document.getElementById('pairs').textContent=`${matches} / ${totalPairs}`;
+ document.getElementById('bar').style.width=(matches/totalPairs*100)+'%';
+}
+function finish(){
+ document.getElementById('finalScore').textContent=score+' คะแนน';
+ document.getElementById('resultMessage').textContent=score===totalPairs*10?'ยอดเยี่ยม! คุณจับคู่ถูกทุกคู่':'เก่งมาก! คุณพิชิตด่านนี้แล้ว';
+ show('result');
+}
+</script>
+</body>
+</html>
